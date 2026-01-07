@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>フィッシング詐欺の見分け方（SMS/メール）｜2026年版</title>
+  <meta name="description" content="フィッシング詐欺の見分け方を、チェックリスト＋クイズで学べる。SMS/メールの不審リンク、偽サイト、入力してしまった時の対処も解説。" />
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --card:#f9fafb;
+      --accent:#2563eb;
+      --accent2:#0ea5e9;
+      --ok:#059669;
+      --warn:#dc2626;
+      --shadow: 0 8px 30px rgba(17,24,39,.08);
+      --r:14px;
+      --r2:12px;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+    }
+    a{ color: var(--accent); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+
+    /* Layout */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar-inner{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width: 0;
+    }
+    .logo{
+      width:10px; height:10px; border-radius:999px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 6px rgba(37,99,235,.10);
+    }
+    .brand-title{
+      font-weight: 900;
+      letter-spacing: .01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 70vw;
+    }
+    .nav{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .nav a{
+      display:inline-flex;
+      align-items:center;
+      padding: 8px 10px;
+      border:1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: #111827;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .nav a:hover{ background:#f3f4f6; text-decoration:none; }
+
+    .container{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 80px;
+    }
+
+    .hero{
+      border:1px solid var(--line);
+      border-radius: var(--r);
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 18px 16px;
+    }
+    h1{
+      margin: 8px 0 10px;
+      font-size: clamp(20px, 3vw, 34px);
+      line-height: 1.25;
+    }
+    .sub{
+      margin: 0;
+      color: var(--muted);
+      max-width: 80ch;
+      font-size: 15.5px;
+    }
+    .badges{
+      margin-top: 12px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #111827;
+    }
+    .badge span{ color: var(--muted); font-weight: 700; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media(min-width: 900px){
+      .grid{ grid-template-columns: 1.15fr .85fr; }
+    }
+
+    .card{
+      border:1px solid var(--line);
+      border-radius: var(--r);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      padding: 16px 14px;
+    }
+    .card h2{
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .muted{ color: var(--muted); }
+
+    .callout{
+      border:1px solid var(--line);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--r2);
+      background: #fff;
+      padding: 12px 12px;
+      margin-top: 10px;
+    }
+    .callout.ok{ border-left-color: var(--ok); }
+    .callout.warn{ border-left-color: var(--warn); }
+    .callout b{ font-weight: 900; }
+
+    .list{
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    /* Checklist */
+    .checklist label{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .checklist input{ margin-top: 4px; }
+    .risk{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: #fff;
+      font-weight: 900;
+      display:flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    .risk .level{ color: var(--warn); }
+
+    /* Quiz */
+    .q{
+      border:1px solid var(--line);
+      border-radius: var(--r2);
+      background:#fff;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .q h3{
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+    .choices label{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      margin-top: 8px;
+      cursor:pointer;
+    }
+    .choices input{ margin-top: 4px; }
+    .explain{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border:1px dashed var(--line);
+      background: #f8fafc;
+      display:none;
+    }
+
+    .btnrow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 12px;
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #111827;
+      font-weight: 900;
+      cursor:pointer;
+    }
+    .btn.primary{
+      border-color: rgba(37,99,235,.35);
+      background: rgba(37,99,235,.06);
+      color: #1d4ed8;
+    }
+    .btn:hover{ background: #f3f4f6; }
+    .btn.primary:hover{ background: rgba(37,99,235,.10); }
+
+    .score{
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: #fff;
+      font-weight: 900;
+    }
+
+    code.inline{
+      font-family: var(--mono);
+      font-size: .95em;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border:1px solid var(--line);
+      background: #fff;
+    }
+
+    details{
+      border:1px solid var(--line);
+      border-radius: var(--r2);
+      background:#fff;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    summary{ cursor:pointer; font-weight: 900; }
+
+    footer{
+      margin-top: 16px;
+      padding: 14px 16px;
+      border:1px solid var(--line);
+      border-radius: var(--r);
+      background: #fff;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo"></div>
+        <div class="brand-title">フィッシング詐欺の見分け方（SMS/メール）｜2026年版</div>
+      </div>
+      <div class="nav">
+        <a href="#check">チェック</a>
+        <a href="#quiz">クイズ</a>
+        <a href="#do">押しちゃった時</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="hero">
+      <div class="badges">
+        <div class="badge">所要 <span>3〜5分</span></div>
+        <div class="badge">対象 <span>スマホ/PCどっちでも</span></div>
+        <div class="badge">形式 <span>解説＋問題</span></div>
+      </div>
+      <h1>フィッシング詐欺の見分け方（SMS/メール）</h1>
+      <p class="sub">
+        フィッシング詐欺は、SMSやメールで「それっぽい通知」を送り、
+        偽サイトに誘導して <b>ID・パスワード</b> や <b>カード情報</b> を入力させて盗む手口。
+        2026年でも “基本ルール” を守ればかなり防げる。
+      </p>
+
+      <div class="callout ok">
+        <b>最強の基本：</b>
+        メッセージのリンクは押さない → 自分で公式アプリ/公式ブックマークから確認する。
+      </div>
+    </header>
+
+    <div class="grid">
+      <main>
+        <section class="card" id="check">
+          <h2>① まずは30秒チェック（当てはまるほど危険）</h2>
+          <p class="muted">
+            “感覚”じゃなく、チェックで判断できるようにする。
+          </p>
+
+          <div class="checklist" id="checklist">
+            <label><input type="checkbox" /> 「未払い」「停止」「期限」「至急」など、焦らせる言葉がある</label>
+            <label><input type="checkbox" /> URLが短縮/見慣れないドメイン/文字列が不自然</label>
+            <label><input type="checkbox" /> 日本語が変・誤字が多い・言い回しが妙</label>
+            <label><input type="checkbox" /> 「今すぐログイン」「今すぐ更新」「今すぐ入力」を要求</label>
+            <label><input type="checkbox" /> “公的機関/銀行/配送”を名乗るのにリンクで誘導</label>
+            <label><input type="checkbox" /> アプリのインストールや設定変更を促してくる</label>
+          </div>
+
+          <div class="risk">
+            <span>危険度</span>
+            <span class="level" id="riskText">チェック0：低め（でもリンクは基本押さない）</span>
+          </div>
+
+          <div class="callout warn">
+            <b>よくある勘違い：</b>
+            鍵マーク（https）＝安全ではない。偽サイトでも https は付けられる。
+          </div>
+
+          <details>
+            <summary>リンクを押さずに確認する“正しい手順”</summary>
+            <ol class="list">
+              <li>SMS/メールは閉じる（リンクは押さない）</li>
+              <li>公式アプリを開く（または公式サイトをブックマークから開く）</li>
+              <li>同じ通知がアプリ内/公式サイト内に出ているか確認</li>
+              <li>出ていないなら、ほぼ“釣り”の可能性が高い</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="card" id="quiz">
+          <h2>② クイズ（5問）｜やって覚える</h2>
+          <p class="muted">答えたら「採点」を押してね。解説も出る。</p>
+
+          <!-- Q1 -->
+          <div class="q" data-answer="b">
+            <h3>Q1.「未払いのため本日中に停止します。こちらから確認」リンク付きSMS。最適な行動は？</h3>
+            <div class="choices">
+              <label><input type="radio" name="q1" value="a"> リンクを押してログインして確認する</label>
+              <label><input type="radio" name="q1" value="b"> リンクは押さず、公式アプリ/公式サイトを自分で開いて確認する</label>
+              <label><input type="radio" name="q1" value="c"> 返信して本当か聞く</label>
+            </div>
+            <div class="explain">
+              <b>解説：</b>リンク経由は偽サイトに誘導されやすい。公式アプリ/ブックマークから確認が安全。
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="q" data-answer="c">
+            <h3>Q2. 次のうち“特に危険サイン”として強いのはどれ？</h3>
+            <div class="choices">
+              <label><input type="radio" name="q2" value="a"> 丁寧な敬語で書かれている</label>
+              <label><input type="radio" name="q2" value="b"> 送信元名が有名企業っぽい</label>
+              <label><input type="radio" name="q2" value="c"> 「急げ」「期限」「停止」など焦らせる＋リンクで入力させる</label>
+            </div>
+            <div class="explain">
+              <b>解説：</b>焦らせる文章＋リンク誘導＋入力要求のセットは典型。
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="q" data-answer="a">
+            <h3>Q3. メールのリンク先が「会社名-verify-security.example」と、公式っぽい名前。安全？</h3>
+            <div class="choices">
+              <label><input type="radio" name="q3" value="a"> 安全とは限らない。公式ドメインか確認し、リンクは踏まず公式から入る</label>
+              <label><input type="radio" name="q3" value="b"> 会社名が入ってるから安全</label>
+              <label><input type="radio" name="q3" value="c"> https だから安全</label>
+            </div>
+            <div class="explain">
+              <b>解説：</b>ドメイン名は紛らわしく作れる。会社名が入っても安全保証にはならない。
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="q" data-answer="b">
+            <h3>Q4. もし“入力してしまった”場合、まず優先してやることは？</h3>
+            <div class="choices">
+              <label><input type="radio" name="q4" value="a"> 放置（そのうち大丈夫）</label>
+              <label><input type="radio" name="q4" value="b"> 本物の公式サイト/アプリからパスワード変更＋同じパス使い回しも変更</label>
+              <label><input type="radio" name="q4" value="c"> 相手に「消してください」と返信する</label>
+            </div>
+            <div class="explain">
+              <b>解説：</b>相手は消してくれない。被害拡大を止めるには変更が最優先。
+            </div>
+          </div>
+
+          <!-- Q5 -->
+          <div class="q" data-answer="c">
+            <h3>Q5. 怪しいメッセージが来た時の“やってはいけない”はどれ？</h3>
+            <div class="choices">
+              <label><input type="radio" name="q5" value="a"> 公式アプリから通知があるか確認する</label>
+              <label><input type="radio" name="q5" value="b"> 2段階認証（可能ならパスキー）を使う</label>
+              <label><input type="radio" name="q5" value="c"> リンクを押して、同じパスワードでログインする</label>
+            </div>
+            <div class="explain">
+              <b>解説：</b>リンクからのログイン＋パス使い回しは最悪コンボ。
+            </div>
+          </div>
+
+          <div class="btnrow">
+            <button class="btn primary" id="gradeBtn">採点する</button>
+            <button class="btn" id="resetBtn">リセット</button>
+          </div>
+          <div class="score" id="scoreBox">スコア：未採点</div>
+
+          <div class="callout ok">
+            <b>コツ：</b>正解を覚えるより、「リンクを押さず公式から確認」を反射でできるようにするのが最強。
+          </div>
+        </section>
+
+        <section class="card" id="do">
+          <h2>③ うっかり押した/入力した時（すぐやる）</h2>
+          <div class="callout warn">
+            <b>最優先：</b>“本物の公式アプリ/公式サイト”から <b>パスワード変更</b>（使い回しも全部変更）
+          </div>
+
+          <ol class="list" id="todo">
+            <li>ページを閉じる（できれば一度通信を切る）</li>
+            <li>公式からパスワード変更（使い回ししてるサービスも変更）</li>
+            <li>2段階認証をON（可能ならパスキー）</li>
+            <li>カード/銀行情報を入れたなら、利用確認（必要なら停止・再発行を相談）</li>
+            <li>不安なら保護者や学校に相談（状況をメモしておく）</li>
+          </ol>
+
+          <div class="btnrow">
+            <button class="btn" id="copyBtn">手順をコピー</button>
+          </div>
+
+          <details>
+            <summary>よくある疑問：返信したら止まる？</summary>
+            <p class="muted">止まらないことがほとんど。返信で「生きてる番号/アドレス」と判断される可能性もあるから、基本は無視＋ブロックが無難。</p>
+          </details>
+        </section>
+      </main>
+
+      <aside>
+        <section class="card">
+          <h2>短く覚える（1分まとめ）</h2>
+          <div class="callout ok">
+            <b>覚えるのはこれだけ：</b><br>
+            <span class="muted">「リンクは押さない → 公式から確認」</span>
+          </div>
+
+          <h2 style="margin-top:14px">よくある誘導パターン</h2>
+          <ul class="list">
+            <li>配送：「不在通知」「住所不明」</li>
+            <li>料金：「未払い」「停止」</li>
+            <li>アカウント：「不正ログイン」「凍結」</li>
+            <li>公的っぽい：「手続き」「確認」</li>
+          </ul>
+
+          <div class="callout">
+            <b>次に増やすと強いページ案</b><br>
+            <span class="muted">
+              ・不在通知SMSの見分け方（例つき）<br>
+              ・偽のウイルス警告（サポート詐欺）の見分け方<br>
+              ・QRコード詐欺の注意点（QRフィッシング）
+            </span>
+          </div>
+
+          <p class="muted">
+            このページを“シリーズ化”して数を増やすと、検索で当たりやすくなる。
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>このページの使い方</h2>
+          <ol class="list">
+            <li>チェックで危険度を見る</li>
+            <li>クイズで反射を作る</li>
+            <li>“押した時”の手順を覚える</li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <footer>
+      <div><b>注意：</b>このページは一般的な安全対策の学習用です。実被害が疑われる場合は、保護者・学校・カード会社・警察などに早めに相談してね。</div>
+    </footer>
+  </div>
+
+  <script>
+    // Checklist risk
+    const checklist = document.getElementById('checklist');
+    const riskText = document.getElementById('riskText');
+    function updateRisk(){
+      const n = [...checklist.querySelectorAll('input[type="checkbox"]')].filter(x=>x.checked).length;
+      let msg = `チェック${n}：低め（でもリンクは基本押さない）`;
+      if (n >= 2) msg = `チェック${n}：注意（リンクは押さず公式から確認）`;
+      if (n >= 4) msg = `チェック${n}：高リスク（詐欺の可能性が高い）`;
+      if (n >= 5) msg = `チェック${n}：危険（触らない・入力しない）`;
+      riskText.textContent = msg;
+    }
+    checklist.addEventListener('input', updateRisk);
+    updateRisk();
+
+    // Quiz grading
+    const gradeBtn = document.getElementById('gradeBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const scoreBox = document.getElementById('scoreBox');
+
+    function grade(){
+      const questions = [...document.querySelectorAll('.q')];
+      let score = 0;
+      questions.forEach((q, idx) => {
+        const ans = q.dataset.answer;
+        const picked = q.querySelector('input[type="radio"]:checked');
+        const explain = q.querySelector('.explain');
+        explain.style.display = 'block';
+
+        // reset styles
+        q.style.borderColor = 'var(--line)';
+
+        if (picked && picked.value === ans){
+          score += 1;
+          q.style.borderColor = 'rgba(5,150,105,.45)';
+          explain.innerHTML = "✅ <b>正解。</b> " + explain.innerHTML.replace(/^<b>解説：<\/b>/,'');
+        } else {
+          q.style.borderColor = 'rgba(220,38,38,.45)';
+          const correctText = {a:"A", b:"B", c:"C"}[ans] || ans;
+          explain.innerHTML = `❌ <b>不正解。</b> 正解は <b>${correctText}</b>。 ` + explain.innerHTML.replace(/^<b>解説：<\/b>/,'');
+        }
+      });
+
+      const total = questions.length;
+      let msg = `スコア：${score} / ${total} `;
+      if (score === total) msg += "（完璧。反射になってる）";
+      else if (score >= total - 1) msg += "（かなり良い。リンクを押さない習慣を固定）";
+      else if (score >= 3) msg += "（OK。間違えた所だけ覚え直し）";
+      else msg += "（ここから。まず“リンクは押さない→公式確認”を固定）";
+
+      scoreBox.textContent = msg;
+      scoreBox.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+
+    function resetAll(){
+      // uncheck checklist
+      [...checklist.querySelectorAll('input[type="checkbox"]')].forEach(x=>x.checked=false);
+      updateRisk();
+
+      // reset quiz
+      [...document.querySelectorAll('.q')].forEach(q=>{
+        [...q.querySelectorAll('input[type="radio"]')].forEach(r=>r.checked=false);
+        q.style.borderColor = 'var(--line)';
+        const ex = q.querySelector('.explain');
+        ex.style.display = 'none';
+        // 文章を元に戻す（先頭の✅❌追加を消すため軽くリロード風）
+        // ここは簡易：ページ更新でもOK
+        location.hash = "#quiz";
+      });
+      scoreBox.textContent = "スコア：未採点";
+    }
+
+    gradeBtn.addEventListener('click', grade);
+    resetBtn.addEventListener('click', () => location.reload());
+
+    // Copy steps
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', async () => {
+      const text = document.getElementById('todo').innerText.trim();
+      try{
+        await navigator.clipboard.writeText(text);
+        const old = copyBtn.textContent;
+        copyBtn.textContent = "コピーした";
+        setTimeout(()=>copyBtn.textContent=old, 900);
+      }catch(e){
+        alert("コピーできなかった…（ブラウザ設定の可能性）");
+      }
+    });
+  </script>
+</body>
+</html>
